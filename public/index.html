@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Despina: The Mystery Specimen Viewer</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+
+  <body>
+    <header>
+      <h1>Despina</h1>
+      <p class="subtitle">The Mystery Specimen Viewer</p>
+    </header>
+
+    <main>
+      <section class="controls">
+        <label for="manifest-url">MorphoSource IIIF manifest URL</label>
+        <div class="input-row">
+          <input
+            type="url"
+            id="manifest-url"
+            placeholder="https://www.morphosource.org/manifests/..."
+            autocomplete="off"
+          />
+          <button id="load-manifest">Load Mystery Specimen</button>
+          <button id="copy-share-link" disabled>Copy Shareable Link</button>
+        </div>
+        <div id="status" class="status"></div>
+      </section>
+
+      <section class="viewer-container">
+        <iframe id="viewer" title="Mystery specimen viewer"></iframe>
+      </section>
+
+      <section class="about">
+        <h2>How it works</h2>
+        <p>
+          Paste a MorphoSource IIIF Presentation manifest URL and click <strong>Load Mystery Specimen</strong>.
+          Despina fetches the manifest, strips out its title and any descriptive metadata (taxonomy, locality,
+          institution, contributor, and similar identifying fields), and renders the result in the viewer &mdash;
+          so students can examine the 3D structure without being told what it is.
+        </p>
+        <p>
+          Use <strong>Copy Shareable Link</strong> to get a URL that reloads the same specimen, with its metadata
+          hidden the same way, for anyone you send it to.
+        </p>
+        <p class="note">
+          Note: only textual metadata is removed. The underlying model/image files are still served from
+          MorphoSource under their original identifiers, so a sufficiently determined viewer could still look up
+          the record by inspecting the network requests.
+        </p>
+      </section>
+    </main>
+
+    <script src="bundle.js"></script>
+  </body>
+</html>
