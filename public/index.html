@@ -25,8 +25,15 @@
           />
           <button id="load-manifest">Load Mystery Specimen</button>
           <button id="copy-share-link" disabled>Copy Shareable Link</button>
+          <button id="get-embed-code" disabled>Get Embed Code</button>
         </div>
         <div id="status" class="status"></div>
+        <div id="embed-code-container" class="embed-code-container">
+          <div class="embed-code-inner">
+            <label for="embed-code">Embed this mystery specimen in another page</label>
+            <textarea id="embed-code" readonly rows="3"></textarea>
+          </div>
+        </div>
       </section>
 
       <section class="viewer-container">
@@ -43,7 +50,9 @@
         </p>
         <p>
           Use <strong>Copy Shareable Link</strong> to get a URL that reloads the same specimen, with its metadata
-          hidden the same way, for anyone you send it to.
+          hidden the same way, for anyone you send it to. Use <strong>Get Embed Code</strong> to copy an
+          <code>&lt;iframe&gt;</code> tag that embeds just the mystery viewer &mdash; no controls, no title, no
+          metadata &mdash; in another page or product.
         </p>
         <p class="note">
           Note: only textual metadata is removed. The underlying model/image files are still served from
@@ -52,7 +61,5 @@
         </p>
       </section>
     </main>
-
-    <script src="bundle.js"></script>
   </body>
 </html>

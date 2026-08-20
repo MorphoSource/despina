@@ -23,6 +23,12 @@ Use **Copy Shareable Link** to get a URL of the form `?manifest=<original manife
 that link re-fetches and re-scrubs the manifest client-side, so recipients see the same
 mystery specimen without ever seeing the original metadata.
 
+Use **Get Embed Code** to copy an `<iframe>` tag pointing at `embed.html?manifest=<original
+manifest URL>` &mdash; a bare page with nothing but the mystery viewer, no Despina chrome &mdash;
+for dropping into another site or product. Like the shareable link, the embedded page fetches and
+scrubs the manifest itself at load time, so the snippet stays a normal-sized, static piece of HTML
+even for large manifests, and it re-scrubs on every load rather than freezing a stale copy.
+
 Only textual metadata is scrubbed. The underlying model/image files are still served from
 MorphoSource under their original identifiers, so this is not a substitute for access control if
 you need to keep the specimen's identity fully confidential from a technically determined viewer.

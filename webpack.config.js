@@ -3,9 +3,12 @@ const HtmlWebpackPlugin = require('html-webpack-plugin');
 const CopyWebpackPlugin = require('copy-webpack-plugin');
 
 module.exports = {
-  entry: './src/index.ts',
+  entry: {
+    main: './src/index.ts',
+    embed: './src/embed.ts',
+  },
   output: {
-    filename: 'bundle.js',
+    filename: '[name].bundle.js',
     path: path.resolve(__dirname, 'dist'),
   },
   devtool: 'inline-source-map',
@@ -24,9 +27,16 @@ module.exports = {
   plugins: [
     new HtmlWebpackPlugin({
       template: './public/index.html',
+      filename: 'index.html',
+      chunks: ['main'],
+    }),
+    new HtmlWebpackPlugin({
+      template: './public/embed.html',
+      filename: 'embed.html',
+      chunks: ['embed'],
     }),
     new CopyWebpackPlugin({
-      patterns: [{ from: 'public', globOptions: { ignore: ['**/index.html'] } }],
+      patterns: [{ from: 'public', globOptions: { ignore: ['**/index.html', '**/embed.html'] } }],
     }),
   ],
   devServer: {

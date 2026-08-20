@@ -1,11 +1,13 @@
-import { sanitizeManifest } from './sanitize';
+import { loadMysterySpecimen } from './viewer';
 
-const VIEWER_BASE_URL = 'https://morphosource.github.io/universalviewer/uv.html#?manifest=';
 const SHARE_PARAM = 'manifest';
 
 const manifestUrlInput = document.getElementById('manifest-url') as HTMLInputElement;
 const loadButton = document.getElementById('load-manifest') as HTMLButtonElement;
 const copyLinkButton = document.getElementById('copy-share-link') as HTMLButtonElement;
+const embedCodeButton = document.getElementById('get-embed-code') as HTMLButtonElement;
+const embedCodeContainer = document.getElementById('embed-code-container') as HTMLDivElement;
+const embedCodeTextarea = document.getElementById('embed-code') as HTMLTextAreaElement;
 const statusEl = document.getElementById('status') as HTMLDivElement;
 const viewer = document.getElementById('viewer') as HTMLIFrameElement;
 
@@ -14,13 +16,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const sharedManifestUrl = params.get(SHARE_PARAM);
   if (sharedManifestUrl) {
     manifestUrlInput.value = sharedManifestUrl;
-    loadMysterySpecimen(sharedManifestUrl);
+    load(sharedManifestUrl);
   }
 });
 
 loadButton.addEventListener('click', () => {
   const url = manifestUrlInput.value.trim();
-  if (url) loadMysterySpecimen(url);
+  if (url) load(url);
 });
 
 manifestUrlInput.addEventListener('keydown', (event) => {
@@ -35,33 +37,49 @@ copyLinkButton.addEventListener('click', () => {
   shareUrl.search = '';
   shareUrl.searchParams.set(SHARE_PARAM, url);
 
-  navigator.clipboard.writeText(shareUrl.toString()).then(() => {
-    const originalText = copyLinkButton.textContent;
-    copyLinkButton.textContent = 'Copied!';
-    setTimeout(() => {
-      copyLinkButton.textContent = originalText;
-    }, 2000);
-  });
+  copyToClipboard(shareUrl.toString(), copyLinkButton);
 });
 
-async function loadMysterySpecimen(manifestUrl: string): Promise<void> {
+embedCodeButton.addEventListener('click', () => {
+  const url = manifestUrlInput.value.trim();
+  if (!url) return;
+
+  const snippet = buildEmbedCode(url);
+  embedCodeTextarea.value = snippet;
+  embedCodeContainer.classList.add('open');
+
+  copyToClipboard(snippet, embedCodeButton);
+});
+
+function buildEmbedCode(manifestUrl: string): string {
+  const embedUrl = new URL('embed.html', window.location.href);
+  embedUrl.searchParams.set(SHARE_PARAM, manifestUrl);
+
+  return `<iframe src="${embedUrl.toString()}" width="800" height="600" style="border:0;" title="Mystery specimen viewer" allow="fullscreen" allowfullscreen></iframe>`;
+}
+
+function copyToClipboard(text: string, button: HTMLButtonElement): void {
+  navigator.clipboard.writeText(text).then(() => {
+    const originalText = button.textContent;
+    button.textContent = 'Copied!';
+    setTimeout(() => {
+      button.textContent = originalText;
+    }, 2000);
+  });
+}
+
+async function load(manifestUrl: string): Promise<void> {
   setStatus('Loading manifest…', false);
   copyLinkButton.disabled = true;
+  embedCodeButton.disabled = true;
+  embedCodeContainer.classList.remove('open');
   viewer.src = '';
 
   try {
-    const response = await fetch(manifestUrl);
-    if (!response.ok) {
-      throw new Error(`Server responded with ${response.status}`);
-    }
-    const rawManifest = await response.json();
-    const scrubbedManifest = sanitizeManifest(rawManifest);
-
-    const dataUri = 'data:application/json,' + encodeURIComponent(JSON.stringify(scrubbedManifest));
-    viewer.src = VIEWER_BASE_URL + encodeURIComponent(dataUri);
-
+    await loadMysterySpecimen(manifestUrl, viewer);
     setStatus('Mystery specimen loaded. Metadata and title have been hidden.', false);
     copyLinkButton.disabled = false;
+    embedCodeButton.disabled = false;
   } catch (error) {
     console.error('Failed to load manifest:', error);
     setStatus(
